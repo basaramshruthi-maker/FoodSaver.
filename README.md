@@ -38,6 +38,26 @@ Frontend: in `frontend`, create `.env` with `VITE_API_URL=http://localhost:5001/
 cd frontend
 npm install
 npm run dev
+
+## Screenshots
+
+### Home page
+![Home page](homepage.png)
+
+### Donor dashboard
+![Donor dashboard](donor.png)
+
+### NGO dashboard
+![NGO dashboard](ngo.png)
+
+### OTP shown to the donor
+![Donor OTP](otp_donor.png)
+
+### NGO verifies the OTP
+![NGO OTP verification](otp_ngo.png)
+
+### Admin dashboard
+![Admin dashboard](Admin_Dashboard.png)
 ```
 
 ## Known limitations and next steps
