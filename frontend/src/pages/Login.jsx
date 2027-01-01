@@ -39,23 +39,16 @@ try {
   localStorage.setItem("token", data.token);
   localStorage.setItem("user", JSON.stringify(data.user));
 
-  if (
-    data.user.role !== "admin" &&
-    data.user.verificationStatus !== "approved"
-  ) {
-    setMessage(
-      `Login successful! Your account is ${data.user.verificationStatus}. Please wait for admin approval.`
-    );
-    return;
-  }
 
   setMessage("Login successful!");
 
   if (data.user.role === "admin") {
-    navigate("/admin");
-  } else {
-    navigate("/");
-  }
+  navigate("/admin");
+} else if (data.user.role === "donor") {
+  navigate("/donor-dashboard");
+} else if (data.user.role === "ngo") {
+  navigate("/ngo-dashboard");
+}
 } catch (error) {
   setMessage(error.message);
 } finally {
@@ -94,6 +87,14 @@ FoodSaver<span>.</span>
         type="button"
       >
         NGO
+      </button>
+
+      <button
+        className={role === "admin" ? "role-active" : ""}
+        onClick={() => setRole("admin")}
+        type="button"
+      >
+        Admin
       </button>
     </div>
 

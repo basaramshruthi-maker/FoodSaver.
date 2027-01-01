@@ -16,6 +16,8 @@ import Signup from "./pages/Signup";
 import DonorVerification from "./pages/verification/DonorVerification";
 import NGOVerification from "./pages/verification/NGOVerification";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import DonorDashboard from "./pages/donor/DonorDashboard";
+import NGODashboard from "./pages/ngo/NGODashboard";
 import "./App.css";
 
 
@@ -257,6 +259,8 @@ export default function App() {
   <Route path="/donor-verification" element={<DonorVerification />} />
   <Route path="/ngo-verification" element={<NGOVerification />} />
   <Route path="/admin" element={<AdminDashboard />} />
+  <Route path="/donor-dashboard" element={<DonorDashboard />} />
+  <Route path="/ngo-dashboard" element={<NGODashboard />} />
 </Routes>
   );
 }

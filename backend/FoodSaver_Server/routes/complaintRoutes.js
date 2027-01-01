@@ -4,7 +4,9 @@ const multer = require("multer");
 
 const {
     createComplaint,
-    getComplaints
+    getComplaints,
+    getMyComplaints,
+    updateComplaint
 } = require("../controllers/complaintController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -30,5 +32,8 @@ router.get(
     authorizeRoles("admin"),
     getComplaints
 );
+
+router.get("/mine", protect, authorizeRoles("ngo"), getMyComplaints);
+router.patch("/:id", protect, authorizeRoles("admin"), updateComplaint);
 
 module.exports = router;

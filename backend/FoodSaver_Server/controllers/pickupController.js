@@ -1,3 +1,4 @@
+
 const Donation = require("../models/Donation");
 const Pickup = require("../models/Pickup");
 const crypto = require("crypto");
@@ -5,7 +6,8 @@ const crypto = require("crypto");
 // ACCEPT DONATION
 const acceptDonation = async (req, res) => {
     try {
-        const pickupDeadline = new Date(Date.now() + 10 * 60 * 1000);
+        // Give the NGO 60 minutes to complete pickup
+        const pickupDeadline = new Date(Date.now() + 60 * 60 * 1000);
 
         const donation = await Donation.findOneAndUpdate(
             {
@@ -44,7 +46,7 @@ const acceptDonation = async (req, res) => {
     }
 };
 
-// INITIATE PICKUP
+// INITIATE PICKUP AND GENERATE DONOR OTP
 const initiatePickup = async (req, res) => {
     try {
         const pickup = await Pickup.findOne({
@@ -72,10 +74,10 @@ const initiatePickup = async (req, res) => {
 
         await pickup.save();
 
+        // OTP is NOT returned to the NGO
         res.json({
             success: true,
-            message: "Pickup initiated!",
-            otp
+            message: "Pickup initiated! Ask the donor for the OTP."
         });
 
     } catch (error) {
@@ -83,10 +85,17 @@ const initiatePickup = async (req, res) => {
     }
 };
 
-// VERIFY OTP
+// VERIFY DONOR OTP
 const verifyPickupOTP = async (req, res) => {
     try {
         const { otp } = req.body;
+
+        if (!otp) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter the OTP"
+            });
+        }
 
         const pickup = await Pickup.findOne({
             _id: req.params.pickupId,
@@ -96,12 +105,21 @@ const verifyPickupOTP = async (req, res) => {
 
         if (!pickup) {
             return res.status(404).json({
+                success: false,
                 message: "Pickup not found"
+            });
+        }
+
+        if (pickup.pickupDeadline < new Date()) {
+            return res.status(400).json({
+                success: false,
+                message: "Pickup deadline expired"
             });
         }
 
         if (pickup.otp !== otp) {
             return res.status(400).json({
+                success: false,
                 message: "Incorrect OTP"
             });
         }
@@ -126,8 +144,76 @@ const verifyPickupOTP = async (req, res) => {
     }
 };
 
+// GET NGO'S ACCEPTED DONATIONS
+const getMyPickups = async (req, res) => {
+    try {
+        const pickups = await Pickup.find({
+            ngo: req.user._id
+        })
+        .select("-otp")
+        .populate({
+            path: "donation",
+            populate: {
+                path: "donor",
+                select: "name phone"
+            }
+        })
+        .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: pickups.length,
+            pickups
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// GET DONOR'S PICKUPS AND OTP
+const getDonorPickups = async (req, res) => {
+    try {
+        const donations = await Donation.find({
+            donor: req.user._id
+        }).select("_id");
+
+        const donationIds = donations.map(donation => donation._id);
+
+        const pickups = await Pickup.find({
+            donation: { $in: donationIds }
+        })
+        .populate({
+            path: "donation",
+            select: "foodName quantity quantityUnit pickupAddress status"
+        })
+        .populate({
+            path: "ngo",
+            select: "name phone"
+        })
+        .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: pickups.length,
+            pickups
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
 module.exports = {
     acceptDonation,
     initiatePickup,
-    verifyPickupOTP
+    verifyPickupOTP,
+    getMyPickups,
+    getDonorPickups
 };

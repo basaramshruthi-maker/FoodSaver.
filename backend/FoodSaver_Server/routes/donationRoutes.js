@@ -3,7 +3,8 @@ const router = express.Router();
 
 const {
     createDonation,
-    getAvailableDonations
+    getAvailableDonations,
+    getMyDonations
 } = require("../controllers/donationController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -16,6 +17,13 @@ router.get(
     protect,
     authorizeRoles("ngo", "admin"),
     getAvailableDonations
+);
+// View donor's own donations
+router.get(
+    "/my-donations",
+    protect,
+    authorizeRoles("donor"),
+    getMyDonations
 );
 
 // Create food donation (approved donors only)

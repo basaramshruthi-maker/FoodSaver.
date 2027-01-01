@@ -1,17 +1,37 @@
+
 const express = require("express");
 const router = express.Router();
 
 const {
     acceptDonation,
     initiatePickup,
-    verifyPickupOTP
+    verifyPickupOTP,
+    getMyPickups,
+    getDonorPickups
 } = require("../controllers/pickupController");
 
 const { protect } = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 const requireApproved = require("../middleware/approvedMiddleware");
 
-// Accept donation (approved NGOs only)
+// GET NGO'S ACCEPTED DONATIONS
+router.get(
+    "/my-pickups",
+    protect,
+    authorizeRoles("ngo"),
+    requireApproved,
+    getMyPickups
+);
+
+// GET DONOR'S PICKUPS AND OTP
+router.get(
+    "/donor-pickups",
+    protect,
+    authorizeRoles("donor"),
+    getDonorPickups
+);
+
+// ACCEPT DONATION
 router.post(
     "/:donationId/accept",
     protect,
@@ -20,7 +40,7 @@ router.post(
     acceptDonation
 );
 
-// Initiate pickup (approved NGOs only)
+// INITIATE PICKUP
 router.post(
     "/:pickupId/initiate",
     protect,
@@ -29,7 +49,7 @@ router.post(
     initiatePickup
 );
 
-// Verify OTP (approved NGOs only)
+// VERIFY DONOR OTP
 router.post(
     "/:pickupId/verify",
     protect,

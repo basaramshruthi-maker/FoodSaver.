@@ -68,7 +68,32 @@ const getComplaints = async (req, res) => {
     }
 };
 
+const getMyComplaints = async (req, res) => {
+    try {
+        const complaints = await Complaint.find({ ngo: req.user._id }).sort({ createdAt: -1 });
+        res.json({ success: true, complaints });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+const updateComplaint = async (req, res) => {
+    try {
+        const { status, adminRemarks } = req.body;
+        if (!["reviewed", "resolved", "rejected"].includes(status)) {
+            return res.status(400).json({ success: false, message: "Invalid status" });
+        }
+        const complaint = await Complaint.findByIdAndUpdate(req.params.id, { status, adminRemarks }, { new: true });
+        if (!complaint) return res.status(404).json({ success: false, message: "Complaint not found" });
+        res.json({ success: true, complaint });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
 module.exports = {
+    getMyComplaints,
+    updateComplaint,
     createComplaint,
     getComplaints
 };

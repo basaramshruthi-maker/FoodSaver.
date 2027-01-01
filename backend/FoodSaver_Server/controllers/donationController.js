@@ -103,7 +103,48 @@ const getAvailableDonations = async (req, res) => {
     }
 };
 
+// GET DONOR'S OWN DONATIONS
+const getMyDonations = async (req, res) => {
+    try {
+        const donations = await Donation.find({
+            donor: req.user._id
+        }).sort({ createdAt: -1 });
+
+        const totalDonations = donations.length;
+
+        const completedDonations = donations.filter(
+            donation => donation.status === "collected"
+        ).length;
+
+        const mealsShared = donations
+            .filter(
+                donation =>
+                    donation.status === "collected" &&
+                    donation.quantityUnit === "meals"
+            )
+            .reduce(
+                (total, donation) => total + donation.quantity,
+                0
+            );
+
+        res.status(200).json({
+            success: true,
+            totalDonations,
+            completedDonations,
+            mealsShared,
+            donations
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
 module.exports = {
     createDonation,
-    getAvailableDonations
+    getAvailableDonations,
+    getMyDonations
 };

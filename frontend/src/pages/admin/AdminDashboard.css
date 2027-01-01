@@ -153,3 +153,26 @@
     flex-direction: column;
   }
 }
+
+.admin-page > button,
+.admin-extras button {
+  padding: 10px 18px;
+  margin: 12px 8px 0 0;
+  border: none;
+  border-radius: 8px;
+  background: #A64B32;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-extras > div > div:not(.application-card),
+.admin-extras > div > p:not(:empty),
+.admin-extras .application-card {
+  background: white;
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 5px 20px rgba(56, 43, 37, 0.05);
+}
+.admin-extras > div > h2 { margin: 35px 0 15px; }
+.admin-extras .application-actions { flex-wrap: wrap; }
